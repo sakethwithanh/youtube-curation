@@ -1,0 +1,342 @@
+/* Deliberate - feed styling.
+
+   No card is faded, greyed, or collapsed. Rank is shown by tinting the title
+   text and with a small badge, never by making content hard to read. The only
+   removal rules are .dlb-removed and .dlb-shelf-gone, both driven by rules you
+   set yourself. */
+
+@font-face {
+  font-family: 'Space Grotesk Dlb';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fonts/space-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Dlb';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('fonts/space-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --dlb-ink: #F3F3F4;
+  --dlb-mute: #9A9AA3;
+  --dlb-line: #2C2C31;
+  --dlb-panel: #1E1E22;
+  --dlb-accent: #6C7BFF;
+  --dlb-warm: #FFB020;
+  --dlb-font: 'Space Grotesk Dlb', 'Space Grotesk', Roboto, system-ui, sans-serif;
+}
+
+/* YouTube's light mode has no [dark] attribute on <html>. */
+html:not([dark]) {
+  --dlb-ink: #14160F;
+  --dlb-mute: #6D7168;
+  --dlb-line: #E6E6DF;
+  --dlb-panel: #F7F7F3;
+}
+
+html[data-dlb-theme='dark'] {
+  --dlb-ink: #F3F3F4;
+  --dlb-mute: #9A9AA3;
+  --dlb-line: #2C2C31;
+  --dlb-panel: #1E1E22;
+}
+
+html[data-dlb-theme='light'] {
+  --dlb-ink: #14160F;
+  --dlb-mute: #6D7168;
+  --dlb-line: #E6E6DF;
+  --dlb-panel: #F7F7F3;
+}
+
+/* ---------------------------------------------------------------- rank cues */
+
+ytd-rich-item-renderer,
+ytd-video-renderer,
+ytd-compact-video-renderer,
+ytd-grid-video-renderer {
+  position: relative;
+}
+
+/* Rank is shown by tinting the TITLE, not by drawing a rail beside the card.
+   Inset box-shadows sat on top of the thumbnail on YouTube's current layout.
+
+   YouTube sets title colour through --yt-spec-text-primary at high specificity,
+   so these need !important to land. */
+
+.dlb-strong #video-title,
+.dlb-strong a#video-title-link,
+.dlb-strong h3 a,
+.dlb-strong h3 span,
+.dlb-strong .yt-lockup-metadata-view-model-wiz__title,
+.dlb-strong [id="video-title"] {
+  color: var(--dlb-accent) !important;
+}
+
+.dlb-explore #video-title,
+.dlb-explore a#video-title-link,
+.dlb-explore h3 a,
+.dlb-explore h3 span,
+.dlb-explore .yt-lockup-metadata-view-model-wiz__title,
+.dlb-explore [id="video-title"] {
+  color: var(--dlb-warm) !important;
+}
+
+/* Weak gets no colour at all. It is already at the end of the feed, and tinting
+   it would be a way of fading content, which this design does not do. */
+
+/* Feedback given: a dotted underline on the title, so nothing overlaps the
+   thumbnail. */
+.dlb-acted #video-title,
+.dlb-acted a#video-title-link,
+.dlb-acted h3 a,
+.dlb-acted .yt-lockup-metadata-view-model-wiz__title,
+.dlb-acted [id="video-title"] {
+  text-decoration: underline dotted var(--dlb-accent) !important;
+  text-underline-offset: 3px;
+}
+
+.dlb-tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  font-family: var(--dlb-font);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dlb-accent);
+  background: rgba(14, 14, 16, 0.8);
+  border: 1px solid color-mix(in srgb, var(--dlb-accent) 35%, transparent);
+  border-radius: 6px;
+  padding: 3px 7px;
+  pointer-events: none;
+}
+
+.dlb-explore > .dlb-tag {
+  color: var(--dlb-warm);
+  border-color: color-mix(in srgb, var(--dlb-warm) 35%, transparent);
+}
+
+.dlb-score {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  font-family: var(--dlb-font);
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--dlb-mute);
+  background: rgba(14, 14, 16, 0.8);
+  border: 1px solid var(--dlb-line);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+
+/* ------------------------------------------------- interested / not for me */
+
+.dlb-fb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-family: var(--dlb-font);
+  margin: 6px 0 2px;
+  /* Quiet until hover so the feed is not covered in chrome, but never
+     display:none, or the buttons would be unreachable by keyboard. */
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.dlb-fb:focus-within,
+.dlb-acted > .dlb-fb,
+*:hover > .dlb-fb {
+  opacity: 1;
+}
+
+.dlb-fb-btn {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--dlb-font);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--dlb-mute);
+  border: 1px solid var(--dlb-line);
+  border-radius: 999px;
+  padding: 4px 11px;
+}
+
+.dlb-fb-btn:hover {
+  color: var(--dlb-ink);
+  border-color: var(--dlb-mute);
+}
+
+.dlb-fb-btn:focus-visible {
+  outline: 2px solid var(--dlb-accent);
+  outline-offset: 2px;
+}
+
+.dlb-fb-interested.on {
+  color: #0E0E10;
+  background: var(--dlb-accent);
+  border-color: var(--dlb-accent);
+}
+
+.dlb-fb-notInterested.on,
+.dlb-fb-notChannel.on {
+  color: var(--dlb-ink);
+  background: var(--dlb-line);
+  border-color: var(--dlb-mute);
+}
+
+/* While the 3-dot menu is being driven. It is a few hundred ms of DOM
+   automation, so the button should not look inert. */
+.dlb-fb-sending {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.dlb-fb-tags {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--dlb-mute);
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------ your removal rules */
+
+.dlb-removed,
+.dlb-shelf-gone {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------ banner */
+
+#dlb-banner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-family: var(--dlb-font);
+  margin: 0 0 22px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--dlb-line);
+}
+
+.dlb-banner-left {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dlb-banner-big {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--dlb-ink);
+}
+
+.dlb-banner-sub {
+  font-size: 13px;
+  color: var(--dlb-mute);
+}
+
+.dlb-banner-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.dlb-topic-chip {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dlb-mute);
+  border: 1px solid var(--dlb-line);
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+
+/* ------------------------------------------------------ judge-state notice */
+
+#dlb-notice {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-family: var(--dlb-font);
+  font-size: 13px;
+  color: var(--dlb-ink);
+  background: var(--dlb-panel);
+  border: 1px solid var(--dlb-line);
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin: 0 0 18px;
+}
+
+.dlb-notice-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dlb-warm);
+  box-shadow: 0 0 0 4px rgba(255, 176, 32, 0.16);
+}
+
+.dlb-notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dlb-notice-head {
+  font-weight: 600;
+}
+
+.dlb-notice-msg {
+  font-size: 12px;
+  color: var(--dlb-mute);
+}
+
+.dlb-notice-btn,
+.dlb-notice-close {
+  all: unset;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font-family: var(--dlb-font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 9px;
+}
+
+.dlb-notice-btn {
+  background: var(--dlb-accent);
+  color: #0E0E10;
+}
+
+.dlb-notice-close {
+  color: var(--dlb-mute);
+  border: 1px solid var(--dlb-line);
+}
+
+.dlb-notice-close:hover {
+  color: var(--dlb-ink);
+}

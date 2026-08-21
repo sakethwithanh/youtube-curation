@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Deliberate</title>
+  <style>
+    @font-face {
+      font-family: 'Space Grotesk Dlb';
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+      src: url('fonts/space-grotesk-latin.woff2') format('woff2');
+    }
+
+    :root {
+      --bg: #0E0E10; --panel: #17171A; --raise: #1E1E22; --line: #2C2C31;
+      --ink: #F3F3F4; --mute: #9A9AA3; --accent: #6C7BFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      width: 316px;
+      padding: 18px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 13px/1.5 'Space Grotesk Dlb', 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+    .status { font-size: 11px; color: var(--mute); margin-top: 2px; }
+
+    /* Toggle track, matching the prototype's switch. */
+    .track {
+      all: unset;
+      cursor: pointer;
+      flex: 0 0 auto;
+      width: 40px; height: 23px;
+      border-radius: 999px;
+      background: var(--line);
+      position: relative;
+      transition: background 0.16s ease;
+    }
+    .track[data-on="1"] { background: var(--accent); }
+    .knob {
+      position: absolute; top: 3px; left: 3px;
+      width: 17px; height: 17px; border-radius: 50%;
+      background: var(--ink);
+      transition: transform 0.16s ease;
+    }
+    .track[data-on="1"] .knob { transform: translateX(17px); background: var(--bg); }
+
+    .stats { display: flex; gap: 8px; margin: 18px 0 0; }
+    .stat {
+      flex: 1;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+    .stat b { display: block; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
+    .stat span { font-size: 10px; color: var(--mute); letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--mute);
+      margin: 20px 0 9px;
+    }
+
+    .opt {
+      all: unset;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%;
+      font: inherit;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 7px;
+    }
+    .opt:hover { border-color: #4A4A52; }
+    .opt[data-on="1"] { border-color: var(--accent); }
+    .radio {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 1.5px solid var(--line); flex: 0 0 auto;
+    }
+    .opt[data-on="1"] .radio { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--panel); }
+
+    .fix {
+      all: unset;
+      cursor: pointer;
+      display: block;
+      margin-top: 7px;
+      font: 600 11px inherit;
+      color: var(--bg);
+      background: var(--accent);
+      border-radius: 7px;
+      padding: 5px 10px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 11px; font-weight: 500;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 11px; color: var(--ink);
+    }
+    .chip .bias { color: var(--accent); font-variant-numeric: tabular-nums; margin-left: 5px; }
+    .chip.neg .bias { color: #FF6B6B; }
+
+    .link {
+      all: unset;
+      cursor: pointer;
+      display: block; width: 100%; text-align: left;
+      font: 600 12px inherit;
+      color: var(--accent);
+      margin-top: 18px;
+      padding: 11px 0 0;
+      border-top: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="name">Deliberate</div>
+      <div class="status" id="status"></div>
+      <button type="button" class="fix" id="fix" style="display:none">Add Groq key</button>
+    </div>
+    <button type="button" class="track" id="track" aria-label="Toggle filtering">
+      <span class="knob"></span>
+    </button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="label">Ask before playing</div>
+  <button type="button" class="opt" id="gateAll"><span>Every video</span><span class="radio"></span></button>
+  <button type="button" class="opt" id="gateOff"><span>Never ask</span><span class="radio"></span></button>
+
+  <div class="label">What it thinks you like</div>
+  <div class="chips" id="tags"></div>
+
+  <button type="button" class="link" id="open">Settings and session numbers &rarr;</button>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Secrets. The Groq key belongs in the extension's own local storage, entered
+# through the settings page - never in the repo.
+.env
+.env.*
+*.env
+secrets*
+*.pem
+*.key
+credentials*
+
+# Build output. Regenerate with tools/package.ps1
+dist/
+*.zip
+*.crx
+
+# Dependencies (this project has none, but keep the guard)
+node_modules/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python bytecode from tools/
+__pycache__/
+*.pyc

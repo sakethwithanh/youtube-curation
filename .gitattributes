@@ -1,0 +1,12 @@
+# Keep the repo LF everywhere. Without this, Windows checkouts rewrite every
+# source file to CRLF and every diff looks like a whole-file change.
+* text=auto eol=lf
+
+# Binary: never touch these.
+*.woff2 binary
+*.png binary
+*.zip binary
+*.crx binary
+
+# PowerShell wants CRLF to be safe across older hosts.
+*.ps1 text eol=crlf

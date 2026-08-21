@@ -1,0 +1,411 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Deliberate</title>
+  <style>
+    @font-face {
+      font-family: 'Space Grotesk Dlb';
+      font-style: normal;
+      font-weight: 300 700;
+      font-display: swap;
+      src: url('fonts/space-grotesk-latin.woff2') format('woff2');
+    }
+
+    :root {
+      --bg: #0E0E10; --panel: #17171A; --raise: #1E1E22; --line: #2C2C31;
+      --ink: #F3F3F4; --mute: #9A9AA3; --accent: #6C7BFF;
+      --good: #4ADE80; --bad: #FF6B6B; --warm: #FFB020;
+    }
+
+    * { box-sizing: border-box; margin: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 14px/1.55 'Space Grotesk Dlb', 'Space Grotesk', system-ui, sans-serif;
+      padding: 40px 24px 80px;
+    }
+
+    .page { max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    h1 { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+    .lede { color: var(--mute); font-size: 13px; margin-top: 6px; }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--mute);
+    }
+
+    .hint { color: var(--mute); font-size: 12px; }
+    label.f { display: block; font-size: 13px; margin-bottom: 7px; }
+
+    input[type=text], input[type=password], input[type=number], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font: 400 13px/1.45 inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    textarea { min-height: 84px; resize: vertical; }
+    select { appearance: none; }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    button {
+      cursor: pointer;
+      font: 600 13px inherit;
+      background: var(--raise);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 10px 15px;
+      flex: 0 0 auto;
+    }
+    button:hover { border-color: #4A4A52; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+    button.primary:hover { background: #808DFF; }
+    button.danger { color: var(--bad); }
+    button.small { padding: 6px 10px; font-size: 12px; }
+
+    .check { display: flex; align-items: center; gap: 10px; }
+    .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .check label { font-size: 13px; }
+
+    .topic {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 15px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .topic-head { display: flex; gap: 10px; align-items: center; }
+    .topic-head input { flex: 1; font-weight: 500; }
+
+    .statcards { display: flex; gap: 14px; flex-wrap: wrap; }
+    .statcard {
+      flex: 1 1 130px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    .statcard b { display: block; font-size: 26px; font-weight: 500; letter-spacing: -0.03em; }
+    .statcard span { font-size: 11px; color: var(--mute); }
+
+    /* learned profile ---------------------------------------------------- */
+    .taglist { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tagchip {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 500;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 8px 5px 12px;
+    }
+    .tagchip .w { font-variant-numeric: tabular-nums; font-size: 11px; }
+    .tagchip.pos { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .tagchip.pos .w { color: var(--accent); }
+    .tagchip.neg .w { color: var(--bad); }
+    .tagchip button {
+      all: unset; cursor: pointer; font-size: 13px; line-height: 1;
+      color: var(--mute); padding: 0 3px;
+    }
+    .tagchip button:hover { color: var(--bad); }
+
+    .bar { display: flex; align-items: center; gap: 14px; }
+    .bar-label { width: 170px; flex: 0 0 auto; font-size: 13px; overflow: hidden;
+                 text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar-val { width: 56px; text-align: right; font-size: 12px; color: var(--mute);
+               font-variant-numeric: tabular-nums; }
+
+    .note {
+      background: var(--bg);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 15px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+
+    .slider { display: flex; align-items: center; gap: 14px; }
+    .slider input[type=range] { flex: 1; accent-color: var(--accent); }
+    .slider output { width: 44px; text-align: right; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+    .msg { font-size: 12px; min-height: 17px; }
+    .msg.ok { color: var(--good); }
+    .msg.err { color: var(--bad); }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div>
+    <h1>Deliberate</h1>
+    <p class="lede">
+      Ranks your feed instead of censoring it. Nothing is removed for scoring low &mdash;
+      weak videos move to the end, and <strong>Interested</strong> teaches it what you actually want.
+    </p>
+  </div>
+
+  <section id="setup" style="display:none;border-color:var(--accent)">
+    <div>
+      <span class="label" style="color:var(--accent)">Step 1 &mdash; connect Groq</span>
+      <p class="hint" style="margin-top:8px">
+        Groq reads each title and returns semantic tags, which is what lets the ranker connect
+        "you won't forget how postgres works" to databases even though the title never says it.
+        Without a key you still get local ranking, just no tags. The free tier is enough.
+      </p>
+    </div>
+    <div class="row">
+      <input type="password" id="setupKey" placeholder="gsk_..." autocomplete="off" style="flex:1 1 260px" />
+      <button id="setupGo" class="primary">Connect</button>
+    </div>
+    <p class="hint">
+      Create one at <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a>.
+    </p>
+    <span class="msg" id="setupMsg"></span>
+  </section>
+
+  <section>
+    <span class="label">Tagger status</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="judgeDot" style="flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#6D6D75"></span>
+      <div style="display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0">
+        <span id="judgeHead" style="font-weight:600"></span>
+        <span class="hint" id="judgeMsg"></span>
+      </div>
+      <button id="judgeTest">Test now</button>
+    </div>
+  </section>
+
+  <!-- =============================================== what it has learned -->
+  <section>
+    <div>
+      <span class="label">What it has learned about you</span>
+      <p class="hint" style="margin-top:7px">
+        Built from every <strong>Interested</strong> and <strong>Not for me</strong> press.
+        Remove any tag that is wrong &mdash; the ranker is meant to be corrected, not obeyed.
+      </p>
+    </div>
+
+    <div class="statcards" id="statcards"></div>
+
+    <span class="label" style="margin-top:6px">Tags you gravitate to</span>
+    <div class="taglist" id="tagList"></div>
+
+    <span class="label" style="margin-top:6px">Channels, by how often you engage</span>
+    <div id="channelBars" style="display:flex;flex-direction:column;gap:9px"></div>
+
+    <div class="note">
+      <span class="label">Is the ranking any good?</span>
+      <span class="hint" id="agreementText"></span>
+    </div>
+
+    <div class="note">
+      <span class="label">Did YouTube actually receive it?</span>
+      <span class="hint" id="nativeText"></span>
+    </div>
+
+    <div class="row">
+      <button id="resetProfile" class="danger">Forget what it learned</button>
+    </div>
+  </section>
+
+  <!-- =============================================== ranking -->
+  <section>
+    <span class="label">Ranking</span>
+    <div class="check"><input type="checkbox" id="enabled" /><label for="enabled">Deliberate is on</label></div>
+    <div class="check"><input type="checkbox" id="reorder" /><label for="reorder">Reorder the feed: strong videos up, weak ones to the end</label></div>
+    <div class="check"><input type="checkbox" id="showBanner" /><label for="showBanner">Show the summary above the feed</label></div>
+    <div class="check"><input type="checkbox" id="showScores" /><label for="showScores">Show score and confidence on each card</label></div>
+
+    <div class="grid3" style="margin-top:6px">
+      <div>
+        <label class="f" for="promote">Marked "for you"</label>
+        <div class="slider"><input type="range" id="promote" min="0" max="0.6" step="0.05" /><output id="promoteOut"></output></div>
+      </div>
+      <div>
+        <label class="f" for="demote">Moved to the end</label>
+        <div class="slider"><input type="range" id="demote" min="0" max="0.7" step="0.05" /><output id="demoteOut"></output></div>
+      </div>
+      <div>
+        <label class="f" for="explore">Exploration</label>
+        <div class="slider"><input type="range" id="explore" min="0" max="0.4" step="0.05" /><output id="exploreOut"></output></div>
+      </div>
+    </div>
+    <p class="hint">
+      These are fractions of each batch, not score thresholds. A fixed threshold is what used to
+      bury good videos. Exploration deliberately shows some uncertain videos high, which is the
+      only way a wrong judgement ever gets corrected &mdash; set it to zero and the ranker can
+      never discover it was wrong.
+    </p>
+  </section>
+
+  <!-- =============================================== the gate -->
+  <section>
+    <span class="label">The gate</span>
+    <div class="check"><input type="checkbox" id="gate" /><label for="gate">Ask "do you want to watch this?" before every video</label></div>
+    <p class="hint">
+      Yes plays the video and counts as mild interest. No just closes the prompt &mdash; it does not
+      hide the video or mark it bad, because deciding not to watch something right now says nothing
+      about its worth.
+    </p>
+
+    <div class="check"><input type="checkbox" id="nativeFeedback" /><label for="nativeFeedback">Also tell YouTube: forward "Not for me" and "Never this channel" into its own 3-dot menu</label></div>
+    <p class="hint">
+      Division of labour: YouTube's own feedback changes what <em>arrives</em> in your feed,
+      this extension re-ranks what is already there. YouTube's menu has no positive item,
+      so <strong>Interested</strong> has nothing to forward unless you pick Watch later below.
+      Matching is by menu label, so non-English YouTube needs the labels overridden.
+    </p>
+
+    <div>
+      <label class="f" for="nativeInterested">What "Interested" tells YouTube</label>
+      <select id="nativeInterested">
+        <option value="none">Nothing &mdash; keep it local to this extension</option>
+        <option value="watchLater">Save to Watch later &mdash; a real positive signal, but it writes to that playlist</option>
+      </select>
+    </div>
+
+    <div style="margin-top:6px">
+      <label class="f" for="theme">Look</label>
+      <select id="theme">
+        <option value="auto">Follow YouTube</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- =============================================== removal rules -->
+  <section>
+    <span class="label">Your removal rules</span>
+    <p class="hint">
+      The only things that ever get removed from the page. Scores never remove anything.
+    </p>
+    <div class="check"><input type="checkbox" id="shorts" /><label for="shorts">Remove Shorts and Shorts shelves</label></div>
+    <div>
+      <label class="f" for="block">Remove these channels</label>
+      <textarea id="block" placeholder="one channel name per line"></textarea>
+    </div>
+    <div>
+      <label class="f" for="allow">Never demote these channels</label>
+      <textarea id="allow" placeholder="3Blue1Brown&#10;Hussein Nasser"></textarea>
+    </div>
+  </section>
+
+  <!-- =============================================== topics -->
+  <section>
+    <div>
+      <span class="label">Your topics</span>
+      <p class="hint" style="margin-top:7px">
+        Context for the tagger, and a scoring bonus when a video matches. These no longer decide
+        what gets removed &mdash; nothing does.
+      </p>
+    </div>
+    <div id="topicList" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="row">
+      <button id="addTopic">Add a topic</button>
+      <button id="saveTopics" class="primary">Save topics</button>
+      <button id="resetTopics">Restore defaults</button>
+    </div>
+  </section>
+
+  <!-- =============================================== groq -->
+  <section>
+    <span class="label">Groq</span>
+
+    <div>
+      <label class="f" for="scorer">Mode</label>
+      <select id="scorer">
+        <option value="hybrid">Hybrid &mdash; Groq tags and scores, local model learns from it</option>
+        <option value="local">Local only &mdash; no API calls, no tags</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="f" for="key">API key</label>
+      <input type="password" id="key" placeholder="gsk_..." autocomplete="off" />
+    </div>
+
+    <div>
+      <label class="f" for="model">Model</label>
+      <div class="row">
+        <select id="model" style="flex:1 1 300px"></select>
+        <button id="refresh">Refresh list</button>
+        <button id="test">Test</button>
+      </div>
+      <p class="hint" id="modelHint" style="margin-top:7px"></p>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <label class="f" for="batch">Titles per request</label>
+        <input type="number" id="batch" min="5" max="50" />
+      </div>
+      <div>
+        <label class="f" for="weight">Distillation weight</label>
+        <input type="number" id="weight" min="0" max="2" step="0.1" />
+        <p class="hint" style="margin-top:7px">How hard Groq's score trains the local model.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================================== seeds -->
+  <section>
+    <span class="label">Cold-start seeds</span>
+    <p class="hint">
+      Example titles and signal words for the local text model, used before Groq or your feedback
+      has seen anything. Saving retrains from scratch and replays your whole feedback history.
+    </p>
+    <div class="grid2">
+      <div><label class="f" for="pos">Good examples</label><textarea id="pos"></textarea></div>
+      <div><label class="f" for="neg">Bad examples</label><textarea id="neg"></textarea></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f" for="posTok">Good signal words</label><textarea id="posTok"></textarea></div>
+      <div><label class="f" for="negTok">Bad signal words</label><textarea id="negTok"></textarea></div>
+    </div>
+    <div class="row">
+      <button id="saveSeeds">Save seeds and retrain</button>
+      <button id="retrain">Retrain from history</button>
+    </div>
+  </section>
+
+  <!-- =============================================== data -->
+  <section>
+    <span class="label">Data</span>
+    <div class="row">
+      <button id="clearCache">Clear tag cache</button>
+      <button id="export">Export</button>
+      <button id="reset" class="danger">Reset everything</button>
+    </div>
+  </section>
+
+  <div class="row">
+    <button id="save" class="primary">Save settings</button>
+    <span class="msg" id="msg"></span>
+  </div>
+
+</div>
+<script src="options.js" type="module"></script>
+</body>
+</html>
